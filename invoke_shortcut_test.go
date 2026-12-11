@@ -289,10 +289,10 @@ func TestInvokeWith(t *testing.T) {
 				return InvokeWith6(func() (string, int, bool, float64, *testStruct, map[string]string, error) {
 					time.Sleep(time.Second)
 					return "abcd", 42, true, 42.24, &testStruct{
-							name: "foo",
-						}, map[string]string{
-							"foo": "bar",
-						}, nil
+						name: "foo",
+					}, map[string]string{
+						"foo": "bar",
+					}, nil
 				}, WithContextTimeout(time.Millisecond))
 			},
 			invokeElapsedLessOrEqual: 10 * time.Millisecond,
@@ -304,10 +304,10 @@ func TestInvokeWith(t *testing.T) {
 			targetFunc: func() (string, int, bool, float64, *testStruct, map[string]string, error) {
 				return InvokeWith6(func() (string, int, bool, float64, *testStruct, map[string]string, error) {
 					return "abcd", 42, true, 42.24, &testStruct{
-							name: "foo",
-						}, map[string]string{
-							"foo": "bar",
-						}, nil
+						name: "foo",
+					}, map[string]string{
+						"foo": "bar",
+					}, nil
 				})
 			},
 			invokeElapsedLessOrEqual: time.Millisecond,
@@ -514,10 +514,10 @@ func TestInvokeWithTimeout(t *testing.T) {
 				return InvokeWithTimeout6(func() (string, int, bool, float64, *testStruct, map[string]string, error) {
 					time.Sleep(time.Second)
 					return "abcd", 42, true, 42.24, &testStruct{
-							name: "foo",
-						}, map[string]string{
-							"foo": "bar",
-						}, nil
+						name: "foo",
+					}, map[string]string{
+						"foo": "bar",
+					}, nil
 				}, time.Millisecond)
 			},
 			invokeElapsedLessOrEqual: 10 * time.Millisecond,
@@ -529,10 +529,10 @@ func TestInvokeWithTimeout(t *testing.T) {
 			targetFunc: func() (string, int, bool, float64, *testStruct, map[string]string, error) {
 				return InvokeWithTimeout6(func() (string, int, bool, float64, *testStruct, map[string]string, error) {
 					return "abcd", 42, true, 42.24, &testStruct{
-							name: "foo",
-						}, map[string]string{
-							"foo": "bar",
-						}, nil
+						name: "foo",
+					}, map[string]string{
+						"foo": "bar",
+					}, nil
 				}, 0)
 			},
 			invokeElapsedLessOrEqual: time.Millisecond,

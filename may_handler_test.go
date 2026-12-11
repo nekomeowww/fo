@@ -30,7 +30,7 @@ func TestWithLogFuncHandler(t *testing.T) {
 	sb := strings.Builder{}
 
 	printFunc := func(v ...any) {
-		sb.WriteString(fmt.Sprintln(v...))
+		fmt.Fprintln(&sb, v...)
 	}
 
 	logFuncHandler := WithLogFuncHandler(printFunc)
@@ -118,8 +118,9 @@ func TestWithSlogLoggerFuncHandler(t *testing.T) {
 	t.Parallel()
 
 	newMay1 := NewMay2[string, error]().Use(WithSlogLoggerFuncHandler(slog.Error))
+
 	assert.NotPanics(t, func() {
-		newMay1.Invoke("", assert.AnError, assert.AnError, "error occurred: %s", "foo")
+		_, _ = newMay1.Invoke("", assert.AnError, assert.AnError, "error occurred: %s", "foo")
 	})
 }
 
@@ -131,7 +132,7 @@ func TestWithSlogContextLoggerFuncHandler(t *testing.T) {
 	newMay2 := NewMay2[string, error]().Use(WithSlogContextLoggerFuncHandler(slogHandler.ErrorContext))
 
 	assert.NotPanics(t, func() {
-		newMay2.Invoke("", assert.AnError, assert.AnError, "error occurred: %s", "foo")
+		_, _ = newMay2.Invoke("", assert.AnError, assert.AnError, "error occurred: %s", "foo")
 	})
 
 	assert.Contains(t, string(writer.written), "level=ERROR msg=\"error occurred: %s\" error=\"assert.AnError general error for testing\" error_field_0=\"=<nil>\"")
