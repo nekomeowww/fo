@@ -72,7 +72,7 @@ Error handling:
 - [May0 -> May6](#may0-6)
 - [NewMay](#newmay)
 - [NewMay0 -> NewMay6](#newmay0-6)
-- [NewMay0().May](#newmay0may)
+- [NewMay0().May, May0 -> May6](#newmay0may)
 
 ### SetLogger
 
@@ -394,6 +394,13 @@ cfg := Config{
 if err := may.CollectAsError(); err != nil {
     return err
 }
+```
+
+`May0` and `May2` to `May6` do the same for calls that return no value or two to six values, like the package-level `May0` to `May6`:
+
+```go
+host, port := may.May2(net.SplitHostPort(addr))
+may.May0(os.MkdirAll(dir, 0o755))
 ```
 
 To add a message to an error, pass the value and the error separately: `may.May(db, err, "open database")`. Go accepts `f(g())` only when `g()` is the only argument.

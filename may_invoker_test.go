@@ -376,3 +376,60 @@ func TestMayInvoker0May(t *testing.T) {
 		assert.Len(t, may.CollectAsErrors(), 1)
 	})
 }
+
+func TestMayInvoker0MayN(t *testing.T) {
+	errX := errors.New("x")
+
+	t.Run("returns every value and collects nothing on a nil error", func(t *testing.T) {
+		may := NewMay0()
+
+		may.May0(nil)
+		assert.Equal(t, 1, may.May1(1, nil))
+
+		a2, b2 := may.May2(1, "b", nil)
+		assert.Equal(t, 1, a2)
+		assert.Equal(t, "b", b2)
+
+		a3, b3, c3 := may.May3(1, "b", true, nil)
+		assert.Equal(t, []any{1, "b", true}, []any{a3, b3, c3})
+
+		a4, b4, c4, d4 := may.May4(1, "b", true, 4.0, nil)
+		assert.Equal(t, []any{1, "b", true, 4.0}, []any{a4, b4, c4, d4})
+
+		a5, b5, c5, d5, e5 := may.May5(1, "b", true, 4.0, 'e', nil)
+		assert.Equal(t, []any{1, "b", true, 4.0, 'e'}, []any{a5, b5, c5, d5, e5})
+
+		a6, b6, c6, d6, e6, f6 := may.May6(1, "b", true, 4.0, 'e', uint(6), nil)
+		assert.Equal(t, []any{1, "b", true, 4.0, 'e', uint(6)}, []any{a6, b6, c6, d6, e6, f6})
+
+		assert.NoError(t, may.CollectAsError())
+	})
+
+	t.Run("collects one error per call across arities", func(t *testing.T) {
+		may := NewMay0()
+
+		may.May0(errX)
+		_ = may.May1(0, errX)
+		_, _ = may.May2(0, "", errX)
+		_, _, _ = may.May3(0, "", false, errX)
+		_, _, _, _ = may.May4(0, "", false, 0.0, errX)
+		_, _, _, _, _ = may.May5(0, "", false, 0.0, 'e', errX)
+		_, _, _, _, _, _ = may.May6(0, "", false, 0.0, 'e', uint(0), errX, "call %d", 6)
+
+		errs := may.CollectAsErrors()
+		assert.Len(t, errs, 7)
+		assert.ErrorIs(t, may.CollectAsError(), errX)
+		assert.EqualError(t, errs[6], "call 6: x")
+	})
+
+	t.Run("accepts a multi-value call directly", func(t *testing.T) {
+		may := NewMay0()
+		pair := func() (int, string, error) { return 2, "two", nil }
+
+		n, s := may.May2(pair())
+
+		assert.Equal(t, 2, n)
+		assert.Equal(t, "two", s)
+		assert.NoError(t, may.CollectAsError())
+	})
+}

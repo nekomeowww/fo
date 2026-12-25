@@ -91,11 +91,59 @@ func (f *MayInvoker0) Invoke(anyErr any, messageArgs ...any) {
 //		return err
 //	}
 //
-// NOTICE: May is a generic method, which needs Go 1.27 or later.
+// May0 and May2 to May6 do the same for calls that return no value or two
+// to six values.
+//
+// NOTICE: these are generic methods, which need Go 1.27 or later.
 func (f *MayInvoker0) May[T any](val T, err any, messageArgs ...any) T {
 	f.Invoke(err, messageArgs...)
 
 	return val
+}
+
+// May0 collects err like Invoke, for a call that returns only an error.
+func (f *MayInvoker0) May0(err any, messageArgs ...any) {
+	f.Invoke(err, messageArgs...)
+}
+
+// May1 is an alias of May.
+func (f *MayInvoker0) May1[T any](val T, err any, messageArgs ...any) T {
+	return f.May(val, err, messageArgs...)
+}
+
+// May2 has the same behavior as May, but for a call that returns 2 values.
+func (f *MayInvoker0) May2[T1 any, T2 any](t1 T1, t2 T2, err any, messageArgs ...any) (T1, T2) {
+	f.Invoke(err, messageArgs...)
+
+	return t1, t2
+}
+
+// May3 has the same behavior as May, but for a call that returns 3 values.
+func (f *MayInvoker0) May3[T1 any, T2 any, T3 any](t1 T1, t2 T2, t3 T3, err any, messageArgs ...any) (T1, T2, T3) {
+	f.Invoke(err, messageArgs...)
+
+	return t1, t2, t3
+}
+
+// May4 has the same behavior as May, but for a call that returns 4 values.
+func (f *MayInvoker0) May4[T1 any, T2 any, T3 any, T4 any](t1 T1, t2 T2, t3 T3, t4 T4, err any, messageArgs ...any) (T1, T2, T3, T4) {
+	f.Invoke(err, messageArgs...)
+
+	return t1, t2, t3, t4
+}
+
+// May5 has the same behavior as May, but for a call that returns 5 values.
+func (f *MayInvoker0) May5[T1 any, T2 any, T3 any, T4 any, T5 any](t1 T1, t2 T2, t3 T3, t4 T4, t5 T5, err any, messageArgs ...any) (T1, T2, T3, T4, T5) {
+	f.Invoke(err, messageArgs...)
+
+	return t1, t2, t3, t4, t5
+}
+
+// May6 has the same behavior as May, but for a call that returns 6 values.
+func (f *MayInvoker0) May6[T1 any, T2 any, T3 any, T4 any, T5 any, T6 any](t1 T1, t2 T2, t3 T3, t4 T4, t5 T5, t6 T6, err any, messageArgs ...any) (T1, T2, T3, T4, T5, T6) {
+	f.Invoke(err, messageArgs...)
+
+	return t1, t2, t3, t4, t5, t6
 }
 
 // MayInvoker2 is a helper instance behaves like MayInvoker, but
