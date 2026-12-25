@@ -72,6 +72,7 @@ Error handling:
 - [May0 -> May6](#may0-6)
 - [NewMay](#newmay)
 - [NewMay0 -> NewMay6](#newmay0-6)
+- [NewMay0().May, May0 -> May6](#newmay0may)
 
 ### SetLogger
 
@@ -378,6 +379,31 @@ val1, val2 := may.Invoke(func () (string, bool, error) {
 // val1 == "John"
 // val2 == true
 ```
+
+### NewMay0().May
+
+`May` is a generic method on the invoker that `NewMay0()` returns. It returns the value and collects the error, as `Invoke` does. One invoker serves calls of any return type, so you can fill a struct and check every error once. It needs Go 1.27 or later.
+
+```go
+may := fo.NewMay0()
+
+cfg := Config{
+    DB:    may.May(openDB(dsn)),
+    Cache: may.May(openCache(addr)),
+}
+if err := may.CollectAsError(); err != nil {
+    return err
+}
+```
+
+`May0` and `May2` to `May6` do the same for calls that return no value or two to six values, like the package-level `May0` to `May6`:
+
+```go
+host, port := may.May2(net.SplitHostPort(addr))
+may.May0(os.MkdirAll(dir, 0o755))
+```
+
+To add a message to an error, pass the value and the error separately: `may.May(db, err, "open database")`. Go accepts `f(g())` only when `g()` is the only argument.
 
 ### CollectAsError
 
