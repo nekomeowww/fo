@@ -78,6 +78,26 @@ func (f *MayInvoker0) Invoke(anyErr any, messageArgs ...any) {
 	f.handleError(anyErr, messageArgs...)
 }
 
+// May returns val and collects err like Invoke. Unlike MayInvoker[T], one
+// MayInvoker0 serves calls that return different types, so a caller can
+// build several values and check the collected errors once:
+//
+//	may := fo.NewMay0()
+//	cfg := Config{
+//		DB:    may.May(openDB(dsn)),
+//		Cache: may.May(openCache(addr)),
+//	}
+//	if err := may.CollectAsError(); err != nil {
+//		return err
+//	}
+//
+// NOTICE: May is a generic method, which needs Go 1.27 or later.
+func (f *MayInvoker0) May[T any](val T, err any, messageArgs ...any) T {
+	f.Invoke(err, messageArgs...)
+
+	return val
+}
+
 // MayInvoker2 is a helper instance behaves like MayInvoker, but
 // it allows to invoke a callback function that returns 2 values.
 type MayInvoker2[T1 any, T2 any] struct {

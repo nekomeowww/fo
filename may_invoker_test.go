@@ -304,3 +304,75 @@ func BenchmarkNewMayUse(b *testing.B) {
 		})
 	}
 }
+
+func ExampleMayInvoker0_May() {
+	parsePort := func(s string) (int, error) {
+		if s == "" {
+			return 0, errors.New("empty port")
+		}
+
+		return len(s), nil
+	}
+	parseName := func(s string) (string, error) {
+		if s == "" {
+			return "", errors.New("empty name")
+		}
+
+		return strings.ToUpper(s), nil
+	}
+
+	may := NewMay0()
+	cfg := struct {
+		Name string
+		Port int
+	}{
+		Name: may.May(parseName("db")),
+		Port: may.May(parsePort("")),
+	}
+
+	fmt.Println(cfg.Name, cfg.Port, may.CollectAsError())
+	// Output: DB 0 empty port
+}
+
+func TestMayInvoker0May(t *testing.T) {
+	t.Run("returns the value and collects nothing on a nil error", func(t *testing.T) {
+		may := NewMay0()
+
+		assert.Equal(t, 42, may.May(42, nil))
+		assert.Equal(t, "ok", may.May("ok", error(nil)))
+		assert.NoError(t, may.CollectAsError())
+	})
+
+	t.Run("collects the errors of calls that return different types", func(t *testing.T) {
+		errA := errors.New("a")
+		errB := errors.New("b")
+		may := NewMay0()
+
+		n := may.May(func() (int, error) { return 1, errA }())
+		s, err := func() (string, error) { return "", errB }()
+		s = may.May(s, err, "build %s", "name")
+
+		assert.Equal(t, 1, n)
+		assert.Empty(t, s)
+		assert.ErrorIs(t, may.CollectAsError(), errA)
+		assert.ErrorIs(t, may.CollectAsError(), errB)
+		assert.EqualError(t, may.CollectAsErrors()[1], "build name: b")
+	})
+
+	t.Run("calls the handlers registered with Use", func(t *testing.T) {
+		var handled []error
+
+		may := NewMay0().Use(func(err error, _ ...any) { handled = append(handled, err) })
+		_ = may.May(0, errors.New("x"))
+
+		assert.Len(t, handled, 1)
+	})
+
+	t.Run("treats a false ok as an error", func(t *testing.T) {
+		may := NewMay0()
+
+		_ = may.May("", false)
+
+		assert.Len(t, may.CollectAsErrors(), 1)
+	})
+}
